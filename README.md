@@ -2,6 +2,10 @@
 
 The Windows implementation of `deeplink_x`.
 
+## Compatibility
+
+Version 0.2.0 supports DeeplinkX 2.0 and requires Flutter 3.50.0 and Dart 3.14.0. Launch URLs through the system handler and check whether a scheme has a registered handler.
+
 ## Usage
 
 This package is **endorsed**, which means you can simply use `deeplink_x`
