@@ -1,5 +1,5 @@
 name: deeplink_x_windows
-description: "Windows implementation of the deeplink_x plugin."
+description: "Windows implementation of deeplink_x for Flutter. Opens external URLs and web fallbacks through the system URL handler."
 version: 0.2.0
 
 repository: https://github.com/DeeplinkX/DeeplinkXWindows
