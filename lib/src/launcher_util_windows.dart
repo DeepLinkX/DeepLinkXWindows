@@ -1,4 +1,5 @@
 import 'package:deeplink_x_platform_interface/deeplink_x_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
 
 /// Launches URLs using the Windows system handler.
@@ -19,14 +20,22 @@ class LauncherUtilWindows extends LauncherUtilPlatform {
   @override
   Future<bool> isAppInstalledByScheme(String scheme) async => url_launcher.canLaunchUrl(Uri.parse('$scheme://'));
 
-  @override
-  Future<bool> isAppInstalledByPackageName(String packageName) async {
-    throw UnimplementedError('isAppInstalledByPackageName() not implemented on this platform.');
-  }
+  static const _channel = MethodChannel('deeplink_x_windows');
 
   @override
-  Future<bool> launchAppByPackageName(String packageName) async {
-    throw UnimplementedError('launchAppByPackageName() not implemented on this platform.');
+  Future<bool> isAppInstalledByPackageName(String packageName) async =>
+      await _channel.invokeMethod<bool>('isAvailable', {'id': packageName}) ?? false;
+
+  @override
+  Future<bool> launchAppByPackageName(String packageName) async =>
+      await _channel.invokeMethod<bool>('openApplication', {'id': packageName}) ?? false;
+
+  @override
+  Future<bool> launchNativeUrl(Uri uri, {String? packageName}) async {
+    if (packageName == null || !uri.isScheme('mailto') || uri.hasAuthority || uri.hasFragment) {
+      return false;
+    }
+    return await _channel.invokeMethod<bool>('openMail', {'id': packageName, 'uri': uri.toString()}) ?? false;
   }
 
   @override
