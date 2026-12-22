@@ -28,3 +28,29 @@ jobs:
           dart pub global run pana --exit-code-threshold 0 .
       - name: Validate package archive
         run: flutter pub publish --dry-run
+
+  native-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned Flutter SDK
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP flutter
+          git clone --quiet --depth 1 --branch 3.50.0 https://github.com/flutter/flutter.git $sdk
+          if ((git -C $sdk rev-parse HEAD) -ne 'ab2912035e160d9cad6306df307576da6128ebdb') {
+            throw 'Unexpected Flutter revision'
+          }
+          (Join-Path $sdk bin) >> $env:GITHUB_PATH
+      - name: Compile the plugin in a native Flutter host
+        shell: pwsh
+        run: |
+          $hostDir = Join-Path $env:RUNNER_TEMP mail_smoke
+          flutter create --platforms=windows --project-name=mail_smoke $hostDir
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location $hostDir
+          flutter pub add "deeplink_x_windows:{path: '$env:GITHUB_WORKSPACE'}"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          flutter build windows --debug

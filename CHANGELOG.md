@@ -1,3 +1,9 @@
+## 0.2.1
+
+### Added
+
+* Use packaged Outlook activation, classic Outlook registration or the Proton Mail desktop registration for a named client.
+
 ## 0.2.0
 
 ### Breaking Changes
